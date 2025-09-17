@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Dictionary App</title>
+</head>
+<body>
+  <h2>Dictionary App</h2>
+  <input id="word" placeholder="Enter a word">
+  <button onclick="lookup()">Search</button>
+
+  <div id="result"></div>
+
+  <script>
+    async function lookup() {
+      const word = document.getElementById("word").value.trim();
+      const resultDiv = document.getElementById("result");
+      resultDiv.innerHTML = "Loading...";
+
+      if (!word) {
+        resultDiv.innerHTML = "Please enter a word.";
+        return;
+      }
+
+      try {
+        const res = await fetch(`http://127.0.0.1:8000/${word}`);
+        const data = await res.json();
+
+        if (data.word) {
+          let html = `<b>${data.word}</b><br>`;
+
+          if (data.definition) {
+            html += `Definition 1: ${data.definition}<br>`;
+            if (data.example) html += `Example: ${data.example}<br>`;
+          }
+          if(data.second_definition) {
+            html += `Definition 2: ${data.second_definition}<br>`;
+            if (data.examplesec) html += `Example: ${data.examplesec}<br>`;
+          }
+          resultDiv.innerHTML = html;
+        } else {
+          resultDiv.innerHTML = "Word not found.";
+        }
+      } catch (err) {
+        resultDiv.innerHTML = "Error fetching data: " + err;
+      }
+    }
+  </script>
+</body>
+</html>
